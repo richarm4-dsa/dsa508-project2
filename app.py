@@ -26,7 +26,7 @@ model.eval()
 
 def triage_query(customer_query):
     prompt = (
-        "You are a Technical Customer Engineering triage assistant for a quantum and semiconductor foundry. "
+        "You are a Customer Engineering triage assistant. "
         "Analyze the customer hardware query below and output ONLY a valid JSON object with two keys: "
         "'escalation_queue' (one of: semiconductor_devices, rf_microwave_cryo, measurement_metrology, "
         "pcb_packaging_layout, simulation_modeling) and 'involves_simulation' (boolean).\n\n"
@@ -45,7 +45,7 @@ demo = gr.Interface(
     fn=triage_query,
     inputs=gr.Textbox(lines=5, label="Customer Hardware / Foundry Query"),
     outputs=gr.Code(language="json", label="Triage Routing JSON"),
-    title="Quantum & Semiconductor Foundry Pre-Escalation Triage (LoRA Adapted)",
+    title="Engineering Support Question Triage (LoRA Adapted)",
     description="Routes incoming hardware and process queries to the appropriate engineering team.",
     examples=[
         ["We are observing elevated 1/f phase noise in our cryogenic HEMT low-noise amplifier at 4K inside the dilution refrigerator."],
