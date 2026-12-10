@@ -65,10 +65,26 @@ demo = gr.Interface(
     title="Technical Customer Engineering Query Triage (Base vs. LoRA Adapted)",
     description="Routes incoming hardware, embedded, toolchain, and physics queries into structured JSON using a LoRA adapter hosted on Azure Blob Storage.",
     examples=[
-        ["My STM32 firmware compiles cleanly in PlatformIO on Ubuntu, but I2C communication hangs when reading the external temperature sensor."],
-        ["What causes Bell inequality violations in entangled photon pairs, and how does decoherence affect the superposition state?"],
-        ["We are seeing 200 mV of switching ripple on our synchronous buck regulator output under a 3A load; how should we size the output LC filter?"],
-        ["How should I set up differential probe grounding on my oscilloscope to measure high-speed impedance discontinuities on a 4-layer PCB?"]
+        # 1. embedded_and_sbc_projects | involves_software: true
+        ["When building my ARM Cortex-M4 project with the GNU toolchain on a Debian workstation, the serial peripheral hangs while polling an external digital thermometer over a two-wire bus."],
+        # 2. theoretical_and_applied_physics | involves_software: false
+        ["How does environmental decoherence degrade non-local correlations between two spatially separated two-level systems in a Bell test experiment?"],
+        # 3. power_analog_and_circuit_sim | involves_software: false
+        ["We are seeing 200 mV of high-frequency switching ripple across our step-down DC-DC converter output under a heavy 3A resistive load; how should we size the output LC filter?"],
+        # 4. pcb_rf_and_signal_integrity | involves_software: false
+        ["How should I route a 50-ohm microstrip differential pair on a four-layer FR4 board to prevent signal reflections at a right-angle bend?"],
+        # 5. semiconductor_and_active_devices | involves_software: false
+        ["Why does the drain-to-source on-resistance of an N-channel enhancement FET increase significantly when the gate drive drops below 4.5 V?"],
+        # 6. test_and_instrumentation | involves_software: false
+        ["What is the best way to compensate a 10x passive voltage divider tip using a square-wave reference source before capturing fast rising edges?"],
+        # 7. power_analog_and_circuit_sim | involves_software: true
+        ["My transient nodal circuit solver fails to converge at t = 12 microseconds whenever the half-bridge dead-time falls below 50 nanoseconds."],
+        # 8. embedded_and_sbc_projects | involves_software: false
+        ["What pull-up resistor values should I use on the clock and data lines of a 3.3 V development board talking to four peripheral chips?"],
+        # 9. theoretical_and_applied_physics | involves_software: true
+        ["When solving the time-dependent wave equation numerically on a 2D spatial grid, what boundary conditions prevent artificial reflections at the edges?"],
+        # 10. semiconductor_and_active_devices | involves_software: false
+        ["How do I select a fast-recovery Schottky barrier component to clamp inductive flyback spikes across a 24 V solenoid coil?"]
     ]
 )
 
