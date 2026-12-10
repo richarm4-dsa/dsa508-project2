@@ -36,7 +36,7 @@ def generate_json(inputs):
 
 def triage_query(customer_query):
     prompt = (
-        "You are a Technical Customer Engineering triage assistant. "
+        "You are a Technical Domain triage assistant. "
         "Analyze the customer technical query below and output ONLY a valid JSON object with two keys: "
         "'technical_domain' (one of: embedded_and_sbc_projects, semiconductor_and_active_devices, "
         "power_analog_and_circuit_sim, pcb_rf_and_signal_integrity, test_and_instrumentation, "
