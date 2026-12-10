@@ -8,7 +8,7 @@ from peft import PeftModel
 
 AZURE_READ_ONLY_SAS_URL = "https://dsa508pr2.blob.core.windows.net/project2?sp=rl&st=2026-12-07T01:37:23Z&se=2027-05-29T08:52:23Z&spr=https&sv=2026-02-06&sr=c&sig=1IifX2cYqOAq5xruaZ%2FEcCcpxJGZnNbtcSKHf9vsyJ4%3D"
 
-# Load LoRA adapter directly from Azure Blob Storage Read-Only SAS URL
+# Load LoRA adapter from Azure Blob Storage Read-Only SAS URL
 READ_ONLY_SAS_URL = os.environ[AZURE_READ_ONLY_SAS_URL]
 base_url, sas_token = READ_ONLY_SAS_URL.split("?", 1)
 adapter_url = f"{base_url}/models/lora_adapter.zip?{sas_token}"
@@ -24,34 +24,55 @@ base_model = AutoModelForCausalLM.from_pretrained(base_model_id, torch_dtype=tor
 model = PeftModel.from_pretrained(base_model, "azure_lora_adapter")
 model.eval()
 
+def generate_json(inputs):
+    with torch.no_grad():
+        outputs = model.generate(
+            **inputs,
+            max_new_tokens=64,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id
+        )
+    return tokenizer.decode(outputs[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+
 def triage_query(customer_query):
     prompt = (
-        "You are a Customer Engineering triage assistant. "
-        "Analyze the customer hardware query below and output ONLY a valid JSON object with two keys: "
-        "'escalation_queue' (one of: semiconductor_devices, rf_microwave_cryo, measurement_metrology, "
-        "pcb_packaging_layout, simulation_modeling) and 'involves_simulation' (boolean).\n\n"
+        "You are a Technical Customer Engineering triage assistant. "
+        "Analyze the customer technical query below and output ONLY a valid JSON object with two keys: "
+        "'technical_domain' (one of: embedded_and_sbc_projects, semiconductor_and_active_devices, "
+        "power_analog_and_circuit_sim, pcb_rf_and_signal_integrity, test_and_instrumentation, "
+        "theoretical_and_applied_physics) and 'involves_software' (boolean).\n\n"
         f"Customer Query: {customer_query}\n\n"
         "JSON Response:"
     )
     messages = [{"role": "user", "content": prompt}]
     text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     inputs = tokenizer([text], return_tensors="pt")
-    with torch.no_grad():
-        outputs = model.generate(**inputs, max_new_tokens=64, do_sample=False, pad_token_id=tokenizer.eos_token_id)
-    response = tokenizer.decode(outputs[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
-    return response
+
+    # 1. Inference with LoRA Adapter enabled
+    lora_response = generate_json(inputs)
+
+    # 2. Inference with LoRA Adapter temporarily disabled (Unmodified Base Model)
+    with model.disable_adapter():
+        base_response = generate_json(inputs)
+
+    return lora_response, base_response
 
 demo = gr.Interface(
     fn=triage_query,
-    inputs=gr.Textbox(lines=5, label="Customer Hardware / Foundry Query"),
-    outputs=gr.Code(language="json", label="Triage Routing JSON"),
-    title="Engineering Support Question Triage (LoRA Adapted)",
-    description="Routes incoming hardware and process queries to the appropriate engineering team.",
+    inputs=gr.Textbox(lines=5, label="Technical Customer / Engineering Query"),
+    outputs=[
+        gr.Code(language="json", label="LoRA-Adapted Model Output (Fine-Tuned)"),
+        gr.Code(language="json", label="Unmodified Base Model Output (Qwen2.5-1.5B)")
+    ],
+    title="Technical Customer Engineering Query Triage (Base vs. LoRA Adapted)",
+    description="Routes incoming hardware, embedded, toolchain, and physics queries into structured JSON using a LoRA adapter hosted on Azure Blob Storage.",
     examples=[
-        ["We are observing elevated 1/f phase noise in our cryogenic HEMT low-noise amplifier at 4K inside the dilution refrigerator."],
-        ["Can you help verify our LTspice simulation model for gate-to-drain capacitance on a power MOSFET switching stage?"],
-        ["Our oscilloscope probe is picking up ground bounce across the 4-layer PCB power plane during high-speed switching."]
+        ["My STM32 firmware compiles cleanly in PlatformIO on Ubuntu, but I2C communication hangs when reading the external temperature sensor."],
+        ["What causes Bell inequality violations in entangled photon pairs, and how does decoherence affect the superposition state?"],
+        ["We are seeing 200 mV of switching ripple on our synchronous buck regulator output under a 3A load; how should we size the output LC filter?"],
+        ["How should I set up differential probe grounding on my oscilloscope to measure high-speed impedance discontinuities on a 4-layer PCB?"]
     ]
 )
 
 demo.launch(server_name="0.0.0.0", server_port=7860)
+_name="0.0.0.0", server_port=7860)
