@@ -6,10 +6,8 @@ import gradio as gr
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
-AZURE_READ_ONLY_SAS_URL = "https://dsa508pr2.blob.core.windows.net/project2?sp=rl&st=2026-12-07T01:37:23Z&se=2027-05-29T08:52:23Z&spr=https&sv=2026-02-06&sr=c&sig=1IifX2cYqOAq5xruaZ%2FEcCcpxJGZnNbtcSKHf9vsyJ4%3D"
-
 # Load LoRA adapter from Azure Blob Storage Read-Only SAS URL
-READ_ONLY_SAS_URL = os.environ[AZURE_READ_ONLY_SAS_URL]
+READ_ONLY_SAS_URL = "https://dsa508pr2.blob.core.windows.net/project2?sp=rl&st=2026-12-07T01:37:23Z&se=2027-05-29T08:52:23Z&spr=https&sv=2026-02-06&sr=c&sig=1IifX2cYqOAq5xruaZ%2FEcCcpxJGZnNbtcSKHf9vsyJ4%3D"
 base_url, sas_token = READ_ONLY_SAS_URL.split("?", 1)
 adapter_url = f"{base_url}/models/lora_adapter.zip?{sas_token}"
 
