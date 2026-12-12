@@ -54,3 +54,9 @@ all_filter_words = embedded_sbc_words + \
   test_instrumentation_words + \
   physics_words + \
   software_words
+
+PROMPT = "You are a Technical Domain triage assistant. " \
+        "Analyze the technical query below and output ONLY a valid JSON object with two keys: " \
+        "'technical_domain' (one of: embedded_and_sbc_projects, semiconductor_and_active_devices, " \
+        "power_and_analog_circuits, pcb_rf_and_signal_integrity, test_and_instrumentation, " \
+        "theoretical_and_applied_physics) and 'involves_software' (boolean).\n\n"
