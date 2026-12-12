@@ -5,6 +5,7 @@ Michelle Richardson
 
 Description: Contains common variables for the project in once place, so they are accessible to the
 Google Colab and the Github app code.
+'''
 
 READ_ONLY_SAS_URL = "https://dsa508pr2.blob.core.windows.net/project2?sp=rl&st=2026-12-07T01:37:23Z&se=2027-05-29T08:52:23Z&spr=https&sv=2026-02-06&sr=c&sig=1IifX2cYqOAq5xruaZ%2FEcCcpxJGZnNbtcSKHf9vsyJ4%3D"
 
